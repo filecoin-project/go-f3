@@ -43,7 +43,7 @@ func Tree(values [][]byte) Digest {
 // given root. It returns "more" if the value is not the last value in the merkle-tree.
 func VerifyProof(root Digest, index int, value []byte, proof []Digest) (valid bool, more bool) {
 	// We only allow int32 items, assert that.
-	if index >= math.MaxInt32 || len(proof) >= 32 {
+	if index < 0 || index >= math.MaxInt32 || len(proof) >= 32 {
 		return false, false
 	}
 
