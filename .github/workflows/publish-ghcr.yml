@@ -28,7 +28,7 @@ jobs:
       - name: Get version tag from releaser
         id: releaser
         if: github.event_name == 'workflow_run'
-        uses: filecoin-project/unified-github-workflows/.github/actions/inspect-releaser@dff72e41b8c99c41dc5872fa498555ccfd56f405 # v1.0.46
+        uses: filecoin-project/unified-github-workflows/.github/actions/inspect-releaser@073d430b5e7e826a35596309e2dc0147c95f7152 # v1.0.47
         with:
           artifacts-url: ${{ github.event.workflow_run.artifacts_url }}
   publish:
@@ -40,26 +40,26 @@ jobs:
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare-checkout.outputs.ref }}
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           # Use QEMU v8 to work around build issues. See:
           #  * https://github.com/docker/build-push-action/issues/1309#issuecomment-2618650540
           image: tonistiigi/binfmt:qemu-v8.1.5
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
@@ -68,7 +68,7 @@ jobs:
             type=sha,format=long
             type=raw,value=${{ needs.prepare-checkout.outputs.ref }}
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           cache-from: type=gha
