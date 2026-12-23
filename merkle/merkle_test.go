@@ -149,3 +149,21 @@ func BenchmarkPrefixes(b *testing.B) {
 		}
 	})
 }
+
+func TestVerifyProofRejectsNegativeIndex(t *testing.T) {
+	values := [][]byte{[]byte("a"), []byte("b"), []byte("c"), []byte("d")}
+	root, proofs := TreeWithProofs(values)
+
+	// Negative indices whose low bits match a valid leaf index (e.g. -1 matches leaf 3,
+	// -4 matches leaf 0 in a depth-2 tree) must never verify as valid.
+	for _, negIdx := range []int{-1, -2, -3, -4} {
+		valid, more := VerifyProof(root, negIdx, values[len(values)-1], proofs[len(values)-1])
+		if valid || more {
+			t.Fatalf("VerifyProof accepted negative index %d (valid=%v, more=%v)", negIdx, valid, more)
+		}
+		valid0, more0 := VerifyProof(root, negIdx, values[0], proofs[0])
+		if valid0 || more0 {
+			t.Fatalf("VerifyProof accepted negative index %d for leaf 0 (valid=%v, more=%v)", negIdx, valid0, more0)
+		}
+	}
+}
